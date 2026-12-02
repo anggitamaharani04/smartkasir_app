@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'dashboard_page.dart';
+import 'transaksi_pos_page.dart';
+import 'riwayat_transaksi_page.dart';
 import 'profil_toko_page.dart';
 
-// Halaman utama yang mengatur navigasi 4 menu SmartKasir
+// Kerangka navigasi bawah 4 tab utama SmartKasir
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -12,34 +14,20 @@ class MainNavigationPage extends StatefulWidget {
 }
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
-  // Indeks menu yang sedang aktif
+  // Indeks tab aktif (default: 0 = Beranda)
   int _currentIndex = 0;
 
-  // Daftar halaman yang ditampilkan berdasarkan menu
   final List<Widget> _pages = [
-    const DashboardPage(),
-    const Center(
-      child: Text(
-        'Menu 2: Transaksi Kasir POS (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    const Center(
-      child: Text(
-        'Menu 3: Riwayat Penjualan & Laporan (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    // Tab Toko: Profil Toko & Kelola Karyawan (Modul M12)
-    const ProfilTokoPage(),
+    const DashboardPage(), // 0: Beranda & katalog produk
+    const TransaksiPosPage(), // 1: Kasir POS
+    const RiwayatTransaksiPage(), // 2: Riwayat & omzet
+    const ProfilTokoPage(), // 3: Profil toko, karyawan & pelanggan
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_currentIndex],
-
-      // Navigasi bawah aplikasi
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -52,24 +40,18 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-
-          // Mengubah halaman ketika menu ditekan
           onTap: (index) {
             setState(() {
               _currentIndex = index;
             });
           },
-
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
           selectedItemColor: const Color(0xFF1E3A8A),
           unselectedItemColor: Colors.grey.shade500,
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
+          selectedLabelStyle:
+              const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
           unselectedLabelStyle: const TextStyle(fontSize: 10),
-
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.storefront_outlined),
