@@ -47,7 +47,8 @@ class DatabaseHelper {
   // Seeding produk awal dari model
   Future<void> _seedProdukAwal(Database db) async {
     try {
-      final count = Sqflite.firstIntValue(
+      final count =
+          Sqflite.firstIntValue(
             await db.rawQuery('SELECT COUNT(*) FROM produk'),
           ) ??
           0;
@@ -216,7 +217,8 @@ class DatabaseHelper {
           peran TEXT NOT NULL
         )
       ''');
-      final countKaryawan = Sqflite.firstIntValue(
+      final countKaryawan =
+          Sqflite.firstIntValue(
             await db.rawQuery('SELECT COUNT(*) FROM karyawan'),
           ) ??
           0;
@@ -245,7 +247,8 @@ class DatabaseHelper {
           created_at TEXT NOT NULL
         )
       ''');
-      final countPelanggan = Sqflite.firstIntValue(
+      final countPelanggan =
+          Sqflite.firstIntValue(
             await db.rawQuery('SELECT COUNT(*) FROM pelanggan'),
           ) ??
           0;
@@ -289,7 +292,8 @@ class DatabaseHelper {
           FOREIGN KEY (id_transaksi) REFERENCES transaksi (id) ON DELETE CASCADE
         )
       ''');
-      final countTrx = Sqflite.firstIntValue(
+      final countTrx =
+          Sqflite.firstIntValue(
             await db.rawQuery('SELECT COUNT(*) FROM transaksi'),
           ) ??
           0;
@@ -303,7 +307,9 @@ class DatabaseHelper {
 
   // Transaksi ACID: simpan induk, simpan rincian, potong stok otomatis
   Future<int> simpanTransaksi(
-      Transaksi transaksi, List<DetailTransaksi> details) async {
+    Transaksi transaksi,
+    List<DetailTransaksi> details,
+  ) async {
     final db = await instance.database;
     return await db.transaction<int>((txn) async {
       final idTransaksi = await txn.insert('transaksi', transaksi.toMap());
@@ -319,11 +325,14 @@ class DatabaseHelper {
         );
         await txn.insert('detail_transaksi', detailWithId.toMap());
 
-        await txn.rawUpdate('''
+        await txn.rawUpdate(
+          '''
           UPDATE produk
           SET stok = stok - ?
           WHERE id = ?
-        ''', [item.jumlahQty, item.idProduk]);
+        ''',
+          [item.jumlahQty, item.idProduk],
+        );
       }
 
       return idTransaksi;
@@ -365,14 +374,17 @@ class DatabaseHelper {
     final todayPrefix =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT
         COALESCE(SUM(total_belanja), 0) AS total_omzet,
         COUNT(*) AS total_transaksi,
         COALESCE(SUM(total_item), 0) AS total_item_terjual
       FROM transaksi
       WHERE tanggal_transaksi LIKE ?
-    ''', ['$todayPrefix%']);
+    ''',
+      ['$todayPrefix%'],
+    );
 
     if (result.isNotEmpty) {
       return {
@@ -381,11 +393,7 @@ class DatabaseHelper {
         'total_item_terjual': result[0]['total_item_terjual'] as int,
       };
     }
-    return {
-      'total_omzet': 0.0,
-      'total_transaksi': 0,
-      'total_item_terjual': 0,
-    };
+    return {'total_omzet': 0.0, 'total_transaksi': 0, 'total_item_terjual': 0};
   }
 
   // Nomor faktur unik (format: INV-YYYYMMDD-001)
@@ -395,15 +403,40 @@ class DatabaseHelper {
     final dateCode =
         '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
 
-    final result = await db.rawQuery('''
+    final result = await db.rawQuery(
+      '''
       SELECT COUNT(*) AS count_today
       FROM transaksi
       WHERE nomor_faktur LIKE ?
-    ''', ['INV-$dateCode-%']);
+    ''',
+      ['INV-$dateCode-%'],
+    );
 
     final count = (result[0]['count_today'] as int? ?? 0) + 1;
     final counterStr = count.toString().padLeft(3, '0');
     return 'INV-$dateCode-$counterStr';
+  }
+
+  // ===== ANALITIK (M15): Top Produk Terlaris =====
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+  }) async {
+    final db = await instance.database;
+    final result = await db.rawQuery(
+      '''
+      SELECT
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+    ''',
+      [limit],
+    );
+    return result;
   }
 
   // ===== CRUD PRODUK (M11) =====
@@ -505,7 +538,8 @@ class DatabaseHelper {
     final db = await instance.database;
     final result = await db.query(
       'pelanggan',
-      where: 'nama_pelanggan LIKE ? OR nomor_wa LIKE ? OR kode_pelanggan LIKE ?',
+      where:
+          'nama_pelanggan LIKE ? OR nomor_wa LIKE ? OR kode_pelanggan LIKE ?',
       whereArgs: ['%$keyword%', '%$keyword%', '%$keyword%'],
       orderBy: 'id DESC',
     );

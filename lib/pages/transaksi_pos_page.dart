@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/thermal_receipt_helper.dart';
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -17,8 +18,11 @@ class TransaksiPosPage extends StatefulWidget {
 }
 
 class _TransaksiPosPageState extends State<TransaksiPosPage> {
-  final _currency =
-      NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+  final _currency = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
 
   // Sesi kasir & pelanggan
   int _activeCashierId = 1;
@@ -63,8 +67,11 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     if (!mounted) return;
     setState(() {
       _activeCashierId =
-          prefs.getInt('id_kasir_aktif') ?? prefs.getInt('active_cashier_id') ?? 1;
-      _activeCashierName = prefs.getString('nama_kasir_aktif') ??
+          prefs.getInt('id_kasir_aktif') ??
+          prefs.getInt('active_cashier_id') ??
+          1;
+      _activeCashierName =
+          prefs.getString('nama_kasir_aktif') ??
           prefs.getString('active_cashier_name') ??
           'Ahmad Kasir';
       _daftarPelanggan = pelangganList;
@@ -76,8 +83,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
       if (_keywordPencarian.isNotEmpty) {
         _produkFuture = DatabaseHelper.instance.searchProduk(_keywordPencarian);
       } else {
-        _produkFuture = DatabaseHelper.instance
-            .getProdukByKategori(_kategoriList[_kategoriTerpilih]);
+        _produkFuture = DatabaseHelper.instance.getProdukByKategori(
+          _kategoriList[_kategoriTerpilih],
+        );
       }
     });
   }
@@ -102,7 +110,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                  'Stok tidak mencukupi! Maksimal ${produk.nama} sebanyak ${produk.stok}'),
+                'Stok tidak mencukupi! Maksimal ${produk.nama} sebanyak ${produk.stok}',
+              ),
               backgroundColor: Colors.orange.shade800,
               duration: const Duration(seconds: 1),
             ),
@@ -159,7 +168,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                   builder: (ctx) => AlertDialog(
                     title: const Text('Kosongkan Keranjang?'),
                     content: const Text(
-                        'Seluruh barang belanjaan di keranjang akan dihapus.'),
+                      'Seluruh barang belanjaan di keranjang akan dihapus.',
+                    ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -167,13 +177,16 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red),
+                          backgroundColor: Colors.red,
+                        ),
                         onPressed: () {
                           Navigator.pop(ctx);
                           _resetCart();
                         },
-                        child: const Text('Kosongkan',
-                            style: TextStyle(color: Colors.white)),
+                        child: const Text(
+                          'Kosongkan',
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     ],
                   ),
@@ -195,25 +208,33 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     children: [
                       CircleAvatar(
                         radius: 16,
-                        backgroundColor:
-                            const Color(0xFF1E3A8A).withValues(alpha: 0.1),
-                        child: const Icon(Icons.badge_outlined,
-                            size: 18, color: Color(0xFF1E3A8A)),
+                        backgroundColor: const Color(0xFF1E3A8A)
+                            .withValues(alpha: 0.1),
+                        child: const Icon(
+                          Icons.badge_outlined,
+                          size: 18,
+                          color: Color(0xFF1E3A8A),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Kasir Bertugas:',
-                                style:
-                                    TextStyle(fontSize: 10, color: Colors.grey)),
+                            const Text(
+                              'Kasir Bertugas:',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.grey,
+                              ),
+                            ),
                             Text(
                               _activeCashierName,
                               style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E3A8A)),
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E3A8A),
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -235,13 +256,17 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       child: DropdownButton<Pelanggan?>(
                         value: _pelangganTerpilih,
                         isExpanded: true,
-                        hint: const Text('Pelanggan Umum',
-                            style: TextStyle(fontSize: 12)),
+                        hint: const Text(
+                          'Pelanggan Umum',
+                          style: TextStyle(fontSize: 12),
+                        ),
                         items: [
                           const DropdownMenuItem<Pelanggan?>(
                             value: null,
-                            child: Text('Pelanggan Umum',
-                                style: TextStyle(fontSize: 12)),
+                            child: Text(
+                              'Pelanggan Umum',
+                              style: TextStyle(fontSize: 12),
+                            ),
                           ),
                           ..._daftarPelanggan.map(
                             (p) => DropdownMenuItem<Pelanggan?>(
@@ -272,8 +297,11 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Cari barang atau scan SKU...',
-                prefixIcon: const Icon(Icons.search,
-                    size: 20, color: Color(0xFF1E3A8A)),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 20,
+                  color: Color(0xFF1E3A8A),
+                ),
                 suffixIcon: _keywordPencarian.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
@@ -322,8 +350,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     labelStyle: TextStyle(
                       color: isSelected ? Colors.white : Colors.black87,
                       fontSize: 11,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                     onSelected: (selected) {
                       if (selected) {
@@ -350,7 +379,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 }
                 if (snapshot.hasError) {
                   return Center(
-                      child: Text('Terjadi kesalahan: ${snapshot.error}'));
+                    child: Text('Terjadi kesalahan: ${snapshot.error}'),
+                  );
                 }
                 final produkList = snapshot.data ?? [];
                 if (produkList.isEmpty) {
@@ -397,7 +427,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.blue.shade50,
                                       borderRadius: BorderRadius.circular(4),
@@ -405,9 +437,10 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                     child: Text(
                                       p.kategori,
                                       style: TextStyle(
-                                          fontSize: 10,
-                                          color: Colors.blue.shade900,
-                                          fontWeight: FontWeight.bold),
+                                        fontSize: 10,
+                                        color: Colors.blue.shade900,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   if (inCartQty > 0)
@@ -417,9 +450,10 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       child: Text(
                                         '$inCartQty',
                                         style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold),
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                 ],
@@ -428,7 +462,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                               Text(
                                 p.nama,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 13),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -436,9 +472,10 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                               Text(
                                 _currency.format(p.hargaJual),
                                 style: const TextStyle(
-                                    color: Color(0xFF1E3A8A),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13),
+                                  color: Color(0xFF1E3A8A),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Row(
@@ -451,8 +488,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                     color: isOutOfStock
                                         ? Colors.red
                                         : (p.stok <= 5
-                                            ? Colors.orange
-                                            : Colors.green),
+                                              ? Colors.orange
+                                              : Colors.green),
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -493,9 +530,10 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, -3)),
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 10,
+                    offset: const Offset(0, -3),
+                  ),
                 ],
               ),
               child: Row(
@@ -505,15 +543,20 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('$_totalItemCart item dipilih',
-                            style: const TextStyle(
-                                fontSize: 11, color: Colors.grey)),
+                        Text(
+                          '$_totalItemCart item dipilih',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
                         Text(
                           _currency.format(_totalBelanjaCart),
                           style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E3A8A)),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E3A8A),
+                          ),
                         ),
                       ],
                     ),
@@ -523,13 +566,18 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       backgroundColor: const Color(0xFF1E3A8A),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 12),
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                     icon: const Icon(Icons.shopping_cart_checkout, size: 20),
-                    label: const Text('Bayar',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: const Text(
+                      'Bayar',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     onPressed: _tampilkanLembarKeranjang,
                   ),
                 ],
@@ -559,7 +607,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.8),
+                  maxHeight: MediaQuery.of(context).size.height * 0.8,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -569,13 +618,17 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.shopping_cart_outlined,
-                                color: Color(0xFF1E3A8A)),
+                            const Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Color(0xFF1E3A8A),
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Keranjang Belanja ($_totalItemCart Item)',
                               style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold),
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -603,20 +656,28 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(item.produk.nama,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13)),
                                       Text(
-                                          '${_currency.format(item.produk.hargaJual)} x ${item.kuantiti}',
-                                          style: const TextStyle(
-                                              fontSize: 11,
-                                              color: Colors.grey)),
-                                      Text(_currency.format(item.subtotal),
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF1E3A8A),
-                                              fontSize: 12)),
+                                        item.produk.nama,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${_currency.format(item.produk.hargaJual)} x ${item.kuantiti}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      Text(
+                                        _currency.format(item.subtotal),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF1E3A8A),
+                                          fontSize: 12,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -624,8 +685,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                   children: [
                                     IconButton(
                                       icon: const Icon(
-                                          Icons.remove_circle_outline,
-                                          color: Colors.red),
+                                        Icons.remove_circle_outline,
+                                        color: Colors.red,
+                                      ),
                                       onPressed: () {
                                         _kurangiDariCart(item.produk.id!);
                                         setModalState(() {});
@@ -634,21 +696,29 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                         }
                                       },
                                     ),
-                                    Text('${item.kuantiti}',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14)),
+                                    Text(
+                                      '${item.kuantiti}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                     IconButton(
-                                      icon: const Icon(Icons.add_circle_outline,
-                                          color: Color(0xFF1E3A8A)),
+                                      icon: const Icon(
+                                        Icons.add_circle_outline,
+                                        color: Color(0xFF1E3A8A),
+                                      ),
                                       onPressed: () {
                                         _tambahKeCart(item.produk);
                                         setModalState(() {});
                                       },
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete_outline,
-                                          color: Colors.grey, size: 20),
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        color: Colors.grey,
+                                        size: 20,
+                                      ),
                                       tooltip: 'Hapus Item',
                                       onPressed: () {
                                         _hapusItemCart(item.produk.id!);
@@ -671,14 +741,21 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total Tagihan Belanja:',
-                            style: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.bold)),
-                        Text(_currency.format(_totalBelanjaCart),
-                            style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A))),
+                        const Text(
+                          'Total Tagihan Belanja:',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          _currency.format(_totalBelanjaCart),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E3A8A),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -690,17 +767,21 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF1E3A8A),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onPressed: () {
                           Navigator.pop(context);
                           _tampilkanDialogPembayaran();
                         },
-                        child: const Text('Lanjutkan Pembayaran Tunai / QRIS',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14)),
+                        child: const Text(
+                          'Lanjutkan Pembayaran Tunai / QRIS',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -731,9 +812,12 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
 
             return AlertDialog(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              title: const Text('Pembayaran Transaksi',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: const Text(
+                'Pembayaran Transaksi',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -749,19 +833,22 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total Pembayaran:',
-                              style:
-                                  TextStyle(fontSize: 11, color: Colors.grey)),
+                          const Text(
+                            'Total Pembayaran:',
+                            style: TextStyle(fontSize: 11, color: Colors.grey),
+                          ),
                           Text(
                             _currency.format(_totalBelanjaCart),
                             style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E3A8A)),
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E3A8A),
+                            ),
                           ),
                           Text(
-                              'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}',
-                              style: const TextStyle(fontSize: 11)),
+                            'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}',
+                            style: const TextStyle(fontSize: 11),
+                          ),
                         ],
                       ),
                     ),
@@ -774,12 +861,13 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: ChoiceChip(
-                              label: Text(metode,
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      color: isSel
-                                          ? Colors.white
-                                          : Colors.black87)),
+                              label: Text(
+                                metode,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: isSel ? Colors.white : Colors.black87,
+                                ),
+                              ),
                               selected: isSel,
                               selectedColor: const Color(0xFF1E3A8A),
                               onSelected: (val) {
@@ -788,8 +876,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                     metodePembayaran = metode;
                                     if (metode != 'TUNAI') {
                                       nominalBayar = _totalBelanjaCart;
-                                      bayarController.text =
-                                          _totalBelanjaCart.toInt().toString();
+                                      bayarController.text = _totalBelanjaCart
+                                          .toInt()
+                                          .toString();
                                     }
                                   });
                                 }
@@ -808,7 +897,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                         labelText: 'Nominal Uang Diterima',
                         prefixText: 'Rp ',
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(8)),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onChanged: (val) {
                         final parsed = double.tryParse(val) ?? 0.0;
@@ -823,22 +913,29 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       spacing: 6,
                       children: [
                         ActionChip(
-                          label: const Text('Uang Pas',
-                              style: TextStyle(fontSize: 11)),
+                          label: const Text(
+                            'Uang Pas',
+                            style: TextStyle(fontSize: 11),
+                          ),
                           onPressed: () {
                             setDialogState(() {
                               nominalBayar = _totalBelanjaCart;
-                              bayarController.text =
-                                  _totalBelanjaCart.toInt().toString();
+                              bayarController.text = _totalBelanjaCart
+                                  .toInt()
+                                  .toString();
                             });
                           },
                         ),
-                        ...[20000, 50000, 100000]
-                            .where((n) => n >= _totalBelanjaCart)
-                            .map((nom) {
+                        ...[
+                          20000,
+                          50000,
+                          100000,
+                        ].where((n) => n >= _totalBelanjaCart).map((nom) {
                           return ActionChip(
-                            label: Text(_currency.format(nom),
-                                style: const TextStyle(fontSize: 11)),
+                            label: Text(
+                              _currency.format(nom),
+                              style: const TextStyle(fontSize: 11),
+                            ),
                             onPressed: () {
                               setDialogState(() {
                                 nominalBayar = nom.toDouble();
@@ -854,9 +951,13 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Uang Kembalian:',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 13)),
+                        const Text(
+                          'Uang Kembalian:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                         Text(
                           isLunas
                               ? _currency.format(kembali)
@@ -879,18 +980,24 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        isLunas ? const Color(0xFF1E3A8A) : Colors.grey,
+                    backgroundColor: isLunas
+                        ? const Color(0xFF1E3A8A)
+                        : Colors.grey,
                   ),
                   onPressed: !isLunas
                       ? null
                       : () async {
                           Navigator.pop(ctx);
                           await _eksekusiSimpanTransaksi(
-                              nominalBayar, kembali, metodePembayaran);
+                            nominalBayar,
+                            kembali,
+                            metodePembayaran,
+                          );
                         },
-                  child: const Text('Selesaikan Transaksi',
-                      style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'Selesaikan Transaksi',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -902,7 +1009,10 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
 
   // Simpan transaksi ke SQLite & potong stok otomatis
   Future<void> _eksekusiSimpanTransaksi(
-      double nominalBayar, double kembali, String metode) async {
+    double nominalBayar,
+    double kembali,
+    String metode,
+  ) async {
     try {
       final nomorFaktur = await DatabaseHelper.instance.generateNomorFaktur();
       final nowStr = DateTime.now().toIso8601String();
@@ -951,20 +1061,26 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('No Faktur: $nomorFaktur',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(
-                  'Waktu: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}'),
+                'No Faktur: $nomorFaktur',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Waktu: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
+              ),
               Text('Kasir: $_activeCashierName'),
               Text(
-                  'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}'),
+                'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}',
+              ),
               const Divider(),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Total Belanja:'),
-                  Text(_currency.format(totalBelanja),
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    _currency.format(totalBelanja),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ],
               ),
               Row(
@@ -978,9 +1094,13 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Uang Kembali:'),
-                  Text(_currency.format(kembali),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, color: Colors.green)),
+                  Text(
+                    _currency.format(kembali),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -988,14 +1108,17 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E3A8A)),
+                backgroundColor: const Color(0xFF1E3A8A),
+              ),
               onPressed: () {
                 Navigator.pop(ctx);
                 _resetCart();
                 _muatKatalogProduk(); // refresh stok katalog
               },
-              child: const Text('Transaksi Baru',
-                  style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Transaksi Baru',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
